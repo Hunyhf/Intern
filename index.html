@@ -3,32 +3,36 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Ứng dụng Quản lý Nhiệm vụ</title>
+        <title>TODO APP (DATE MANAGE)</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
             href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="styles.css" />
     </head>
     <body>
         <main class="app-container">
             <header class="app-header">
-                <h1>Nhiệm Vụ Của Tôi</h1>
-                <p>Quản lý công việc hàng ngày hiệu quả</p>
+                <h1>TODO APP</h1>
+                <p>Manage your tasks efficiently</p>
             </header>
+
+            <div class="date-filter-container">
+                <label for="date-select">CHOOSE DATE:</label>
+                <input type="date" id="date-select" />
+            </div>
 
             <form id="todo-form" class="todo-form">
                 <input
                     type="text"
                     id="todo-input"
-                    placeholder="Thêm nhiệm vụ mới vào đây..."
+                    placeholder="Add a new task for selected date..."
                     required
                     autocomplete="off"
                 />
-                <button type="submit">Thêm</button>
+                <button type="submit">ADD</button>
             </form>
 
             <section class="todo-section">
@@ -36,8 +40,8 @@
             </section>
 
             <footer class="app-footer">
-                <span id="total-count">Tổng số: 0</span>
-                <span id="completed-count">Hoàn thành: 0</span>
+                <span id="total-count">Total: 0</span>
+                <span id="completed-count">Completed: 0</span>
             </footer>
         </main>
 

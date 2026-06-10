@@ -1,51 +1,75 @@
-// --- 1. KHỞI TẠO TRẠNG THÁI ỨNG DỤNG (STATE) ---
-// Thử lấy dữ liệu cũ từ localStorage, nếu không có thì mặc định là mảng rỗng
-let todos = JSON.parse(localStorage.getItem('vanilla_todos')) || [];
+/**
+ * TODO APPLICATION - WITH DATE MANAGEMENT
+ * Code Standards: Clean Architecture, Single Responsibility, DRY principle.
+ */
 
-// --- 2. TRUY VẤN CÁC PHẦN TỬ DOM THƯỜNG XUYÊN DÙNG ---
+// --- 1. KHỎI TẠO TRẠNG THÁI ỨNG DỤNG (STATE) ---
+let todos = JSON.parse(localStorage.getItem('vanilla_todos_v2')) || [];
+// Trạng thái ngày hiện tại đang được chọn (mặc định: Hôm nay - YYYY-MM-DD)
+let selectedDate = new Date().toISOString().split('T')[0];
+
+// --- 2. TRUY VẤN CÁC PHẦN TỬ DOM ---
+const dateSelectEl = document.getElementById('date-select');
 const todoForm = document.getElementById('todo-form');
 const todoInput = document.getElementById('todo-input');
 const todoList = document.getElementById('todo-list');
 const totalCountEl = document.getElementById('total-count');
 const completedCountEl = document.getElementById('completed-count');
 
-// --- 3. CÁC HÀM XỬ LÝ LOGIC (LOGIC FUNCTIONS) ---
+// Thiết lập giá trị mặc định cho ô input date trên giao diện
+dateSelectEl.value = selectedDate;
 
-// Lưu trạng thái hiện tại vào localStorage
+// --- 3. CÁC HÀM XỬ LÝ LOGIC DỮ LIỆU (BUSINESS LOGIC) ---
+
 function saveToLocalStorage() {
-    localStorage.setItem('vanilla_todos', JSON.stringify(todos));
+    localStorage.setItem('vanilla_todos_v2', JSON.stringify(todos));
 }
 
-// Cập nhật bộ đếm số lượng ở chân trang
+/**
+ * Lấy ra danh sách các task thuộc ngày đang được chọn
+ * @returns {Array} Danh sách công việc đã lọc
+ */
+function getFilteredTodos() {
+    return todos.filter(todo => todo.date === selectedDate);
+}
+
+/**
+ * Cập nhật bộ đếm số lượng dựa trên ngày đang được hiển thị
+ */
 function updateCounters() {
-    const total = todos.length;
-    const completed = todos.filter(todo => todo.isCompleted).length;
+    const filteredTodos = getFilteredTodos();
+    const total = filteredTodos.length;
+    const completed = filteredTodos.filter(todo => todo.isCompleted).length;
 
-    totalCountEl.textContent = `Tổng số: ${total}`;
-    completedCountEl.textContent = `Hoàn thành: ${completed}`;
+    totalCountEl.textContent = `Total: ${total}`;
+    completedCountEl.textContent = `Completed: ${completed}`;
 }
 
-// Hàm Thêm Task Mới
+/**
+ * Thêm task mới vào ngày đang được chọn
+ * @param {string} title Tên công việc
+ */
 function addTodo(title) {
+    if (!title.trim()) return;
+
     const newTodo = {
-        id: Date.now().toString(), // Tạo ID duy nhất bằng timestamp
+        id: Date.now().toString(),
         title: title.trim(),
-        isCompleted: false
+        isCompleted: false,
+        date: selectedDate // Gán chính xác vào ngày đang chọn
     };
 
-    todos.unshift(newTodo); // Đưa task mới lên đầu mảng
+    todos.unshift(newTodo);
     saveToLocalStorage();
     render();
 }
 
-// Hàm Xóa Task
 function deleteTodo(id) {
     todos = todos.filter(todo => todo.id !== id);
     saveToLocalStorage();
     render();
 }
 
-// Hàm Đổi Trạng Thái Hoàn Thành (Toggle)
 function toggleTodo(id) {
     todos = todos.map(todo => {
         if (todo.id === id) {
@@ -57,7 +81,6 @@ function toggleTodo(id) {
     render();
 }
 
-// Hàm Sửa Nội Dung Chữ
 function editTodo(id, newTitle) {
     if (!newTitle.trim()) return;
     todos = todos.map(todo => {
@@ -70,24 +93,23 @@ function editTodo(id, newTitle) {
     render();
 }
 
-// --- 4. HÀM HIỂN THỊ (RENDER FUNCTION) ---
-// Hàm này có nhiệm vụ đọc mảng `todos` và vẽ giao diện HTML tương ứng
+// --- 4. HÀM HIỂN THỊ GIAO DIỆN (RENDER FUNCTION) ---
 function render() {
-    todoList.innerHTML = ''; // Xóa sạch danh sách cũ trước khi vẽ mới
+    todoList.innerHTML = '';
+    const currentTasks = getFilteredTodos(); // Chỉ lấy các task của ngày đang chọn
 
-    if (todos.length === 0) {
+    if (currentTasks.length === 0) {
         todoList.innerHTML =
-            '<li style="text-align: center; color: #94a3b8; padding: 20px 0;">Chưa có nhiệm vụ nào!</li>';
+            '<li style="text-align: center; color: #94a3b8; padding: 20px 0; font-size: 10px;">No tasks for this day!</li>';
         updateCounters();
         return;
     }
 
-    todos.forEach(todo => {
-        // Tạo thẻ li bọc ngoài
+    currentTasks.forEach(todo => {
         const li = document.createElement('li');
         li.className = `todo-item ${todo.isCompleted ? 'completed' : ''}`;
 
-        // Tạo phần bên trái (Checkbox + Text)
+        // Phần bên trái: Checkbox và Text công việc
         const itemLeft = document.createElement('div');
         itemLeft.className = 'todo-item-left';
 
@@ -103,17 +125,16 @@ function render() {
         itemLeft.appendChild(checkbox);
         itemLeft.appendChild(span);
 
-        // Tạo phần bên phải (Cụm nút bấm)
+        // Phần bên phải: Các nút thao tác
         const actions = document.createElement('div');
         actions.className = 'todo-actions';
 
         const btnEdit = document.createElement('button');
         btnEdit.className = 'btn-edit';
-        btnEdit.textContent = 'Sửa';
+        btnEdit.textContent = 'Edit';
 
-        // Logic khi bấm nút Sửa (Chuyển đổi span thành ô input)
+        // Xử lý Inline Editing
         btnEdit.addEventListener('click', () => {
-            // Nếu đang hiển thị text thường thì chuyển thành ô nhập dữ liệu
             if (!li.classList.contains('editing')) {
                 li.classList.add('editing');
 
@@ -122,11 +143,9 @@ function render() {
                 inputEdit.className = 'edit-input';
                 inputEdit.value = todo.title;
 
-                // Thay thế text cũ bằng ô input này
                 itemLeft.replaceChild(inputEdit, span);
                 inputEdit.focus();
 
-                // Hàm xử lý khi hoàn tất sửa (bấm Enter hoặc click ra ngoài)
                 const finishEditing = () => {
                     editTodo(todo.id, inputEdit.value);
                 };
@@ -134,37 +153,42 @@ function render() {
                 inputEdit.addEventListener('blur', finishEditing);
                 inputEdit.addEventListener('keydown', e => {
                     if (e.key === 'Enter') finishEditing();
-                    if (e.key === 'Escape') render(); // Hủy, vẽ lại như cũ
+                    if (e.key === 'Escape') render();
                 });
             }
         });
 
         const btnDelete = document.createElement('button');
         btnDelete.className = 'btn-delete';
-        btnDelete.textContent = 'Xóa';
+        btnDelete.textContent = 'Delete';
         btnDelete.addEventListener('click', () => deleteTodo(todo.id));
 
         actions.appendChild(btnEdit);
         actions.appendChild(btnDelete);
 
-        // Ghép các cụm lại vào thẻ li
         li.appendChild(itemLeft);
         li.appendChild(actions);
-
-        // Đẩy li vào ul trên giao diện
         todoList.appendChild(li);
     });
 
     updateCounters();
 }
 
-// --- 5. LẮNG NGHE SỰ KIỆN KHỞI TẠO (EVENT LISTENERS) ---
-todoForm.addEventListener('submit', e => {
-    e.preventDefault(); // Ngăn trình duyệt load lại trang khi submit form
-    const title = todoInput.value;
-    addTodo(title);
-    todoInput.value = ''; // Xóa sạch ô nhập sau khi thêm
+// --- 5. LẮNG NGHE SỰ KIỆN (EVENT LISTENERS) ---
+
+// Lắng nghe sự kiện thay đổi ngày trên bộ lọc lịch
+dateSelectEl.addEventListener('change', e => {
+    selectedDate = e.target.value;
+    render(); // Render lại danh sách tương ứng với ngày mới chọn
 });
 
-// Chạy hàm render lần đầu tiên khi trang web vừa tải xong
+// Lắng nghe sự kiện thêm công việc mới
+todoForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = todoInput.value;
+    addTodo(title);
+    todoInput.value = '';
+});
+
+// Khởi chạy ứng dụng lần đầu
 render();
