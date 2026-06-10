@@ -1,0 +1,270 @@
+/* ==========================================
+   1. KHỞI TẠO TONE MÀU RETRO & RESET
+   ========================================== */
+:root {
+    --pixel-black: #000000;
+    --pixel-white: #ffffff;
+    --pixel-gray: #929292;
+    --pixel-light-gray: #e6e6e6;
+
+    /* Màu chủ đạo Retro */
+    --pixel-bg: #4a55a2; /* Màu nền màn hình cổ điển */
+    --pixel-card: #fff6e0; /* Màu giấy ố vàng nhẹ kiểu game cổ */
+    --pixel-primary: #789f6e; /* Màu xanh lá cây pixel */
+    --pixel-primary-hover: #5a7d51;
+    --pixel-danger: #be3b3b; /* Màu đỏ 8-bit */
+    --pixel-danger-hover: #942d2d;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* Ép trình duyệt render răng cưa cho đúng chất Pixel, không làm mượt ảnh/viền */
+    image-rendering: pixelated;
+    /* Áp dụng font chữ Pixel cho toàn bộ ứng dụng */
+    font-family: 'Press Start 2P', monospace;
+}
+
+body {
+    background-color: var(--pixel-bg);
+    /* Tạo họa tiết lưới pixel chéo ẩn hiện cho giống màn hình máy game cổ */
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+    background-size: 4px 4px;
+    display: flex;
+    justify-content: center;
+    padding: clamp(16px, 5vw, 40px) 16px;
+}
+
+/* ==========================================
+   2. KHUNG ỨNG DỤNG (PIXEL BORDER HOÀN TOÀN)
+   ========================================== */
+.app-container {
+    background-color: var(--pixel-card);
+    width: 100%;
+    max-width: 550px;
+    padding: clamp(20px, 6vw, 32px);
+
+    /* Tạo viền Pixel giật cấp đặc trưng (Double Border) */
+    border: 4px solid var(--pixel-black);
+    box-shadow:
+        0 8px 0 0 rgba(0, 0, 0, 0.2),
+        /* Đổ bóng khối cứng, không mờ */ inset -4px -4px 0 0 var(--pixel-gray); /* Tạo chiều sâu lồi lõm */
+
+    position: relative;
+}
+
+.app-header h1 {
+    font-size: clamp(14px, 4vw, 18px); /* Font pixel khá to nên cần giảm size */
+    color: var(--pixel-black);
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.app-header p {
+    font-size: 8px; /* Chữ phụ siêu nhỏ */
+    color: var(--pixel-gray);
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+/* ==========================================
+   3. FORM NHẬP LIỆU PHONG CÁCH GAME
+   ========================================== */
+.todo-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.todo-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    font-size: 10px;
+    background-color: var(--pixel-white);
+    border: 4px solid var(--pixel-black);
+    outline: none;
+}
+
+/* Nút bấm dạng khối 3D Pixel */
+.todo-form button,
+.todo-actions button {
+    padding: 12px 16px;
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--pixel-white);
+    background-color: var(--pixel-primary);
+    border: 4px solid var(--pixel-black);
+    cursor: pointer;
+
+    /* Hiệu ứng đổ bóng viền tạo nút lồi lên */
+    box-shadow: inset -4px -4px 0px 0px rgba(0, 0, 0, 0.3);
+}
+
+.todo-form button:hover {
+    background-color: var(--pixel-primary-hover);
+}
+
+/* Hiệu ứng lún nút xuống khi bấm */
+.todo-form button:active,
+.todo-actions button:active {
+    box-shadow: inset 4px 4px 0px 0px rgba(0, 0, 0, 0.3);
+    transform: translate(2px, 2px);
+}
+
+/* ==========================================
+   4. DANH SÁCH TASK
+   ========================================== */
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background-color: var(--pixel-white);
+    border: 4px solid var(--pixel-black);
+    box-shadow: inset -4px -4px 0px 0px var(--pixel-light-gray);
+}
+
+.todo-item-left {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Biến đổi ô checkbox thành ô vuông Pixel thô */
+.todo-item-left input[type='checkbox'] {
+    appearance: none; /* Ẩn checkbox mặc định của trình duyệt */
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 4px solid var(--pixel-black);
+    background-color: var(--pixel-white);
+    cursor: pointer;
+    position: relative;
+}
+
+/* Khi checkbox được tick thì vẽ một chữ X pixel ở giữa */
+.todo-item-left input[type='checkbox']:checked {
+    background-color: var(--pixel-primary);
+}
+.todo-item-left input[type='checkbox']:checked::after {
+    content: 'X';
+    position: absolute;
+    font-size: 10px;
+    color: white;
+    top: 1px;
+    left: 2px;
+}
+
+.todo-text {
+    margin-left: 12px;
+    font-size: 10px;
+    color: var(--pixel-black);
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+/* Gạch ngang khi hoàn thành cũng phải thô và đậm */
+.completed .todo-text {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    color: var(--pixel-gray);
+}
+
+.edit-input {
+    flex: 1;
+    margin-left: 12px;
+    padding: 4px;
+    font-size: 10px;
+    border: 4px solid var(--pixel-black);
+    outline: none;
+}
+
+/* ==========================================
+   5. NÚT CHỈNH SỬA / XÓA PIXEL
+   ========================================== */
+.todo-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.todo-actions button {
+    padding: 6px 10px;
+    font-size: 8px;
+}
+
+.btn-edit {
+    background-color: var(--pixel-gray);
+}
+.btn-edit:hover {
+    background-color: #757575;
+}
+
+.btn-delete {
+    background-color: var(--pixel-danger) !important;
+}
+.btn-delete:hover {
+    background-color: var(--pixel-danger-hover) !important;
+}
+
+/* ==========================================
+   6. CHÂN TRANG (FOOTER STATS)
+   ========================================== */
+.app-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 4px dashed var(--pixel-black);
+    display: flex;
+    justify-content: space-between;
+    font-size: 8px;
+    color: var(--pixel-black);
+}
+
+/* ==========================================
+   7. RESPONSIVE CHO MÀN HÌNH NHỎ (< 450px)
+   ========================================== */
+@media (max-width: 450px) {
+    .todo-form {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .todo-form button {
+        width: 100%;
+    }
+
+    .todo-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .todo-item-left {
+        width: 100%;
+    }
+
+    .todo-actions {
+        width: 100%;
+        border-top: 4px dashed var(--pixel-light-gray);
+        padding-top: 12px;
+    }
+
+    .todo-actions button {
+        flex: 1;
+        text-align: center;
+    }
+}

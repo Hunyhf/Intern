@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ứng dụng Quản lý Nhiệm vụ</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <main class="app-container">
+            <header class="app-header">
+                <h1>Nhiệm Vụ Của Tôi</h1>
+                <p>Quản lý công việc hàng ngày hiệu quả</p>
+            </header>
+
+            <form id="todo-form" class="todo-form">
+                <input
+                    type="text"
+                    id="todo-input"
+                    placeholder="Thêm nhiệm vụ mới vào đây..."
+                    required
+                    autocomplete="off"
+                />
+                <button type="submit">Thêm</button>
+            </form>
+
+            <section class="todo-section">
+                <ul id="todo-list" class="todo-list"></ul>
+            </section>
+
+            <footer class="app-footer">
+                <span id="total-count">Tổng số: 0</span>
+                <span id="completed-count">Hoàn thành: 0</span>
+            </footer>
+        </main>
+
+        <script src="app.js"></script>
+    </body>
+</html>
